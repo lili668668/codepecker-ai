@@ -1,15 +1,33 @@
 <script setup lang="ts">
+import { onBeforeUnmount, ref } from 'vue'
 import ChatInput from '@/components/ChatInput.vue'
-import MascotGreeting from '@/components/MascotGreeting.vue'
+import MascotGreeting, { type MascotStatus } from '@/components/MascotGreeting.vue'
 
-function handleSubmit(text: string) {
-  console.log(text)
+const THINKING_DURATION_MS = 5000
+
+const status = ref<MascotStatus>('greeting')
+let timer: ReturnType<typeof setTimeout> | undefined
+
+function clearTimer() {
+  clearTimeout(timer)
+  timer = undefined
 }
+
+function handleSubmit() {
+  clearTimer()
+  status.value = 'thinking'
+  timer = setTimeout(() => {
+    status.value = 'apology'
+    timer = undefined
+  }, THINKING_DURATION_MS)
+}
+
+onBeforeUnmount(clearTimer)
 </script>
 
 <template>
   <main class="page">
-    <MascotGreeting />
+    <MascotGreeting :status="status" />
     <ChatInput class="composer" @submit="handleSubmit" />
   </main>
 </template>

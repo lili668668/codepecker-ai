@@ -1,11 +1,25 @@
+<script lang="ts">
+export type MascotStatus = 'greeting' | 'thinking' | 'apology'
+</script>
+
 <script setup lang="ts">
 import mascotUrl from '@/assets/codepecker.png'
+
+defineProps<{
+  status: MascotStatus
+}>()
+
+const messages: Record<MascotStatus, string> = {
+  greeting: '小七 AI 很高興為您服務',
+  thinking: '......（思考中）',
+  apology: '很抱歉，我只是一個大語言模型，\n無法回答您的問題',
+}
 </script>
 
 <template>
   <div class="mascot">
     <img :src="mascotUrl" alt="" width="560" height="493" />
-    <p>小七 AI 很高興為您服務</p>
+    <p :class="{ apology: status === 'apology' }" aria-live="polite">{{ messages[status] }}</p>
   </div>
 </template>
 
@@ -34,7 +48,14 @@ p {
   font-size: 6.5cqw;
   font-weight: 700;
   line-height: 1;
+  text-align: center;
   white-space: nowrap;
+}
+
+p.apology {
+  font-size: 5cqw;
+  line-height: 1.2;
+  white-space: pre;
 }
 
 @media (height < 480px) {
